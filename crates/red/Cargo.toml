@@ -1,0 +1,16 @@
+[package]
+name = "patchred-red"
+description = "PatchRed: descubre los equipos Dante de la red y maneja sus conexiones"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+mdns-sd.workspace = true
+netaudio-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+patchred-sim = { path = "../sim" }

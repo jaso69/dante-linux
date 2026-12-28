@@ -1,0 +1,20 @@
+[package]
+name = "patchred-ui"
+description = "PatchRed: la matriz de conexiones y las órdenes de terminal"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "patchred"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+eframe = { version = "0.38.0", default-features = false, features = ["wayland", "x11", "glow", "default_fonts"] }
+patchred-red = { path = "../red" }
+serde_json.workspace = true
+
+[dev-dependencies]
+patchred-sim = { path = "../sim" }

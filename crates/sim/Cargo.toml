@@ -1,0 +1,10 @@
+[package]
+name = "patchred-sim"
+description = "PatchRed: equipos Dante de mentira, para desarrollar y probar sin tenerlos"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+mdns-sd.workspace = true

@@ -1,0 +1,21 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+mdns-sd = "0.23"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# El protocolo de control de Dante, averiguado por ingeniería inversa (dominio público).
+# Fijado a un commit: subirlo solo a propósito y volviendo a probar con equipos.
+netaudio-core = { git = "https://github.com/chris-ritsen/network-audio-controller", rev = "08f4314d73f938889de27fec42a89e7e712e8252" }
+
+[profile.dev.package."*"]
+opt-level = 2
