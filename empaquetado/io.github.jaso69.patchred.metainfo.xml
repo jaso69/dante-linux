@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.jaso69.patchred</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>PatchRed</name>
+  <summary>Unofficial routing matrix for Dante audio networks</summary>
+  <summary xml:lang="es">Matriz de conexiones no oficial para redes de audio Dante</summary>
+  <developer id="io.github.jaso69"><name>jaso69</name></developer>
+  <description>
+    <p>Finds the devices of a Dante audio network, shows where each channel receives from and changes it with a click. Not affiliated with Audinate.</p>
+    <p xml:lang="es">Encuentra los equipos de una red de audio Dante, enseña de dónde recibe cada canal y lo cambia con un clic. Sin relación con Audinate.</p>
+  </description>
+  <launchable type="desktop-id">patchred.desktop</launchable>
+  <url type="homepage">https://github.com/jaso69/dante-linux</url>
+  <provides><binary>patchred</binary></provides>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="0.1.0" date="2026-12-28"/></releases>
+</component>

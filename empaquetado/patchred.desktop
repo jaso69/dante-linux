@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=PatchRed
+GenericName=Audio network routing
+GenericName[es]=Conexiones de audio en red
+Comment=See and change the connections of a Dante audio network
+Comment[es]=Ve y cambia las conexiones de una red de audio Dante
+Exec=patchred
+Icon=patchred
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=dante;audio;network;routing;matrix;red;matriz;conexiones;
+StartupWMClass=patchred
+SingleMainWindow=true

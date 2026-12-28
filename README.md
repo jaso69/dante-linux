@@ -12,11 +12,21 @@ que lo ha averiguado por ingeniería inversa.
 > antiguos (ARC 2.7). La parte de los modernos (ARC 2.8.9 en adelante) no se ha ejecutado nunca.
 > La primera vez, fuera de un acto y con Dante Controller a mano.
 
+## Instalar
+
+```sh
+sudo apt install ./dist/patchred_0.1.0_amd64.deb            # Ubuntu 26.04
+sudo dnf install ./dist/patchred-0.1.0-1.fc44.x86_64.rpm    # Fedora 44
+```
+
+Los paquetes se hacen con `scripts/deb.sh` y `scripts/rpm.sh`, en cualquier Linux con docker o podman, y
+quedan en `dist/`. Para compilar sin ellos hace falta Rust 1.95.
+
 ## Usar
 
 ```sh
-cargo run --release --bin patchred                          # la ventana
-cargo run --release --bin patchred -- --interfaz enp3s0     # solo por esa tarjeta de red
+patchred                        # la ventana
+patchred --interfaz enp3s0      # solo por esa tarjeta de red
 ```
 
 - Se abre en **SOLO VER**. Un clic en ese botón permite los cambios, y otro los impide.
