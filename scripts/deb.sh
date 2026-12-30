@@ -2,11 +2,11 @@
 # dist/patchred_VERSIÓN_amd64.deb, compilado en un contenedor de Ubuntu. Sirve para esa
 # versión de Ubuntu y las siguientes.
 #
-#   scripts/deb.sh          # para Ubuntu 26.04
+#   scripts/deb.sh          # para Ubuntu 24.04
 #   sudo apt install ./dist/patchred_VERSIÓN_amd64.deb
 set -euo pipefail
 cd "$(dirname "$0")/.."
-[ "${1:-}" = --dentro ] || exec scripts/contenedor.sh ubuntu "${1:-26.04}" scripts/deb.sh
+[ "${1:-}" = --dentro ] || exec scripts/contenedor.sh ubuntu "${1:-24.04}" scripts/deb.sh
 
 version=$(scripts/version.sh)
 arch=$(dpkg --print-architecture)

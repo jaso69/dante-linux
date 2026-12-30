@@ -14,13 +14,17 @@ que lo ha averiguado por ingeniería inversa.
 
 ## Instalar
 
+Un solo fichero para Fedora 44 y Ubuntu/Kubuntu 22.04, o posteriores (x86_64). Reconoce la distribución y
+pone el paquete que toca, con lo que necesite de sus repositorios:
+
 ```sh
-sudo apt install ./dist/patchred_0.1.0_amd64.deb            # Ubuntu 26.04
-sudo dnf install ./dist/patchred-0.1.0-1.fc44.x86_64.rpm    # Fedora 44
+bash patchred-0.1.0-instalador.run                  # instala o actualiza
+bash patchred-0.1.0-instalador.run --desinstalar
 ```
 
-Los paquetes se hacen con `scripts/deb.sh` y `scripts/rpm.sh`, en cualquier Linux con docker o podman, y
-quedan en `dist/`. Para compilar sin ellos hace falta Rust 1.95.
+Se hace con `scripts/instalador.sh`, en cualquier Linux con docker o podman, y queda en `dist/` junto a los
+paquetes sueltos, que también valen con `apt install ./…deb` y `dnf install ./…rpm`. Para compilar sin
+contenedores hace falta Rust 1.95.
 
 ## Usar
 
