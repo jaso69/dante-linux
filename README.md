@@ -18,8 +18,8 @@ Un solo fichero para Fedora 44 y Ubuntu/Kubuntu 22.04, o posteriores (x86_64). R
 pone el paquete que toca, con lo que necesite de sus repositorios:
 
 ```sh
-bash patchred-0.1.0-instalador.run                  # instala o actualiza
-bash patchred-0.1.0-instalador.run --desinstalar
+bash patchred-0.1.1-instalador.run                  # instala o actualiza
+bash patchred-0.1.1-instalador.run --desinstalar
 ```
 
 Se hace con `scripts/instalador.sh`, en cualquier Linux con docker o podman, y queda en `dist/` junto a los
