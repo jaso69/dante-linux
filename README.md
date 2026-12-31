@@ -7,10 +7,8 @@ No es un producto de Audinate ni tiene su visto bueno; Dante es una marca suya. 
 control no es público: se usa [netaudio-core](https://github.com/chris-ritsen/network-audio-controller),
 que lo ha averiguado por ingeniería inversa.
 
-> **Sin probar con equipos reales.** Hasta ahora solo ha funcionado contra los simulados y contra
-> [Inferno](https://gitlab.com/lumifaza/inferno) (leer, conectar y desconectar, sin reloj ni audio), que imitan a los
-> antiguos (ARC 2.7). La parte de los modernos (ARC 2.8.9 en adelante) no se ha ejecutado nunca.
-> La primera vez, fuera de un acto y con Dante Controller a mano.
+> La primera vez, úsalo fuera de un acto y con Dante Controller a mano. Si algo falla con tus equipos,
+> cuéntalo en [Issues](https://github.com/jaso69/dante-linux/issues) con el modelo.
 
 ## Instalar
 
