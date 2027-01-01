@@ -10,6 +10,20 @@ que lo ha averiguado por ingeniería inversa.
 > La primera vez, úsalo fuera de un acto y con Dante Controller a mano. Si algo falla con tus equipos,
 > cuéntalo en [Issues](https://github.com/jaso69/dante-linux/issues) con el modelo.
 
+## English
+
+PatchRed is a routing matrix for Dante audio networks on Linux: it finds the devices, shows where each channel receives
+from and changes it in one click. It opens in view-only mode, saves presets and also works from the terminal. Free and
+open source, GPL-3.0.
+
+- **Download:** `.deb` for Ubuntu and `.rpm` for Fedora, in [Releases](https://github.com/jaso69/dante-linux/releases/latest).
+- **More information and screenshots:** [studioav-os.com/en/patchred](https://studioav-os.com/en/patchred/)
+- **Language:** the interface and the rest of this README are in Spanish only for now.
+- **Before you start:** Dante's control protocol is not public. The first time, try it outside an event and with Dante
+  Controller at hand. PatchRed is not an Audinate product and is not endorsed by Audinate; Dante is its trademark.
+
+Part of [StudioAV-OS](https://studioav-os.com/en/), a Linux distribution for auditoriums and control rooms. Issues in English are welcome.
+
 ## Instalar
 
 Un solo fichero para Fedora 44 y Ubuntu/Kubuntu 22.04, o posteriores (x86_64). Reconoce la distribución y
