@@ -1,5 +1,6 @@
 //! `patchred`: la matriz de conexiones de una red Dante, y lo mismo desde el terminal.
 
+mod language;
 mod matrix;
 mod pages;
 mod presets;
@@ -9,19 +10,20 @@ mod theme;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
 use eframe::egui::{self, Align, Color32, Layout, RichText, Ui};
-use patchred_red::{Change, Device, Net, Options, Source};
+use patchred_red::idioma::{self, tr};
+use patchred_red::{Change, Device, Net, Options, Source, t};
 
 /// PatchRed: conexiones de audio Dante. Sin nada más, abre la ventana.
 #[derive(Parser)]
 #[command(name = "patchred", version)]
 struct Cli {
     /// Busca solo por esta tarjeta de red (nombre o IP)
-    #[arg(long, global = true, value_name = "TARJETA")]
+    #[arg(long, alias = "interface", global = true, value_name = "TARJETA")]
     interfaz: Option<String>,
     /// Solo los equipos de mentira de `patchred-sim`, en este ordenador
-    #[arg(long, global = true)]
+    #[arg(long, alias = "simulated", global = true)]
     simulado: bool,
     #[command(subcommand)]
     orden: Option<Orden>,
@@ -30,10 +32,13 @@ struct Cli {
 #[derive(Subcommand)]
 enum Orden {
     /// Enseña los equipos y sus conexiones
+    #[command(visible_alias = "list")]
     Lista,
     /// Conecta un canal emisor a un canal receptor
+    #[command(visible_alias = "connect")]
     Conectar { emisor: String, canal: String, receptor: String, numero: u16 },
     /// Desconecta un canal receptor
+    #[command(visible_alias = "disconnect")]
     Desconectar { receptor: String, numero: u16 },
 }
 
@@ -61,7 +66,8 @@ pub struct App {
 }
 
 fn main() -> anyhow::Result<()> {
-    let cli = Cli::parse();
+    idioma::set_english(language::load());
+    let cli = Cli::from_arg_matches(&language::command(Cli::command()).get_matches())?;
     let options = Options { interface: cli.interfaz, simulated: cli.simulado };
     if let Some(order) = cli.orden {
         return terminal::run(&options, order);
@@ -79,7 +85,7 @@ fn main() -> anyhow::Result<()> {
             Ok(Box::new(App::new(Net::start(&options, move || ctx.request_repaint())?)))
         }),
     )
-    .map_err(|e| anyhow::anyhow!("no se puede abrir la ventana: {e}"))
+    .map_err(|e| anyhow::anyhow!(t!("no se puede abrir la ventana: {e}", "cannot open the window: {e}")))
 }
 
 impl App {
@@ -128,21 +134,26 @@ impl App {
         ui.horizontal(|ui| {
             ui.label(RichText::new("PatchRed").size(20.0).strong());
             ui.add_space(12.0);
-            for (page, name) in [(Page::Matrix, "Matriz"), (Page::Devices, "Equipos"), (Page::Presets, "Presets")] {
+            for (page, name) in [(Page::Matrix, tr("Matriz", "Matrix")), (Page::Devices, tr("Equipos", "Devices")), (Page::Presets, "Presets")] {
                 ui.selectable_value(&mut self.page, page, name);
             }
+            ui.add_space(12.0);
+            // El nombre del otro idioma, escrito en ese idioma: lo entiende quien lo busca.
+            if ui.add(egui::Button::new(RichText::new(tr("English", "Español")).color(theme::MUTED)).frame(false)).clicked() {
+                language::choose(!idioma::english());
+            }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let (text, fill) = if self.armed { ("CAMBIOS PERMITIDOS", theme::RED) } else { ("SOLO VER", theme::KEY) };
+                let (text, fill) = if self.armed { (tr("CAMBIOS PERMITIDOS", "CHANGES ALLOWED"), theme::RED) } else { (tr("SOLO VER", "VIEW ONLY"), theme::KEY) };
                 let button = egui::Button::new(RichText::new(text).strong().color(Color32::WHITE)).fill(fill);
-                if ui.add(button).on_hover_text("Un clic permite o impide cambiar conexiones y nombres").clicked() {
+                if ui.add(button).on_hover_text(tr("Un clic permite o impide cambiar conexiones y nombres", "One click allows or prevents changing connections and names")).clicked() {
                     self.armed = !self.armed;
                 }
                 let here = self.devices.iter().filter(|d| d.online).count();
                 let bad = self.devices.iter().flat_map(|d| &d.rx).filter(|r| r.status.health == patchred_red::Health::Bad).count();
                 if bad > 0 {
-                    ui.label(RichText::new(format!("{bad} con fallo")).color(theme::ERROR));
+                    ui.label(RichText::new(t!("{bad} con fallo", "{bad} failed")).color(theme::ERROR));
                 }
-                ui.label(RichText::new(format!("{here} de {} equipos contestan", self.devices.len())).color(theme::MUTED));
+                ui.label(RichText::new(t!("{here} de {} equipos contestan", "{here} of {} devices responding", self.devices.len())).color(theme::MUTED));
             });
         });
         if let Some((n, _)) = &self.notice {
@@ -194,8 +205,8 @@ impl App {
                 _ if self.devices.is_empty() => {
                     ui.vertical_centered(|ui| {
                         ui.add_space(ui.available_height() * 0.35);
-                        ui.label(RichText::new("Buscando equipos Dante…").size(20.0));
-                        let hint = "Este ordenador tiene que estar en la misma red que ellos. Si tiene varias tarjetas, se elige con --interfaz.";
+                        ui.label(RichText::new(tr("Buscando equipos Dante…", "Looking for Dante devices…")).size(20.0));
+                        let hint = tr("Este ordenador tiene que estar en la misma red que ellos. Si tiene varias tarjetas, se elige con --interfaz.", "This computer has to be on the same network as them. If it has several network cards, choose one with --interface.");
                         ui.label(RichText::new(hint).color(theme::MUTED));
                     });
                 }

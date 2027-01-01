@@ -15,5 +15,5 @@
   <url type="homepage">https://github.com/jaso69/dante-linux</url>
   <provides><binary>patchred</binary></provides>
   <content_rating type="oars-1.1"/>
-  <releases><release version="0.1.1" date="2026-12-30"/><release version="0.1.0" date="2026-12-28"/></releases>
+  <releases><release version="0.2.0" date="2027-01-01"/><release version="0.1.1" date="2026-12-30"/><release version="0.1.0" date="2026-12-28"/></releases>
 </component>

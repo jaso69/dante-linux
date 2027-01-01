@@ -1,7 +1,8 @@
 //! Los equipos, uno a uno: qué son, cómo están y los nombres de sus canales.
 
 use eframe::egui::{self, Grid, RichText, ScrollArea, Ui};
-use patchred_red::{Device, Kind, check_name};
+use patchred_red::idioma::tr;
+use patchred_red::{Device, Kind, check_name, t};
 
 use crate::{App, theme};
 
@@ -14,7 +15,7 @@ pub struct Rename {
 }
 
 pub fn devices(app: &mut App, ui: &mut Ui) {
-    if app.devices.iter().any(|d| !d.online) && ui.button("Olvidar los que ya no están").clicked() {
+    if app.devices.iter().any(|d| !d.online) && ui.button(tr("Olvidar los que ya no están", "Forget the ones that are gone")).clicked() {
         app.net.forget_absent();
     }
     let devices = std::mem::take(&mut app.devices);
@@ -33,12 +34,12 @@ pub fn devices(app: &mut App, ui: &mut Ui) {
 fn device(app: &mut App, ui: &mut Ui, d: &Device) {
     ui.horizontal(|ui| {
         ui.label(RichText::new(&d.name).size(17.0).strong());
-        let state = if d.online { RichText::new("Contesta").color(theme::MUTED) } else { RichText::new("Sin respuesta").color(theme::ERROR) };
+        let state = if d.online { RichText::new(tr("Contesta", "Responding")).color(theme::MUTED) } else { RichText::new(tr("Sin respuesta", "No response")).color(theme::ERROR) };
         ui.label(state);
     });
-    let mut facts = vec![format!("{} {}", d.maker, d.model).trim().to_owned(), d.ip.to_string(), format!("{} emisores, {} receptores", d.tx.len(), d.rx.len())];
+    let mut facts = vec![format!("{} {}", d.maker, d.model).trim().to_owned(), d.ip.to_string(), t!("{} emisores, {} receptores", "{} transmitters, {} receivers", d.tx.len(), d.rx.len())];
     facts.extend(d.sample_rate.map(|r| format!("{} kHz", r as f32 / 1000.0)));
-    facts.extend(d.latency_ms.map(|l| format!("latencia {l} ms")));
+    facts.extend(d.latency_ms.map(|l| t!("latencia {l} ms", "latency {l} ms")));
     facts.retain(|f| !f.is_empty());
     ui.label(RichText::new(facts.join("  ·  ")).color(theme::MUTED));
     if let Some(e) = &d.error {
@@ -46,7 +47,7 @@ fn device(app: &mut App, ui: &mut Ui, d: &Device) {
     }
     let tx = d.tx.iter().map(|t| (t.number, &t.name, true)).collect::<Vec<_>>();
     let rx = d.rx.iter().map(|r| (r.number, &r.name, r.can_rename)).collect::<Vec<_>>();
-    for (title, kind, list) in [("Emisores", Kind::Tx, tx), ("Receptores", Kind::Rx, rx)] {
+    for (title, kind, list) in [(tr("Emisores", "Transmitters"), Kind::Tx, tx), (tr("Receptores", "Receivers"), Kind::Rx, rx)] {
         if list.is_empty() {
             continue;
         }
@@ -54,8 +55,8 @@ fn device(app: &mut App, ui: &mut Ui, d: &Device) {
             Grid::new((&d.name, title, "canales")).num_columns(8).show(ui, |ui| {
                 for (i, (number, name, can)) in list.into_iter().enumerate() {
                     ui.label(RichText::new(format!("{number}")).color(theme::MUTED));
-                    let button = ui.add_enabled(app.armed && can && d.online, egui::Button::new(name)).on_hover_text("Cambiar el nombre");
-                    if button.on_disabled_hover_text("Para cambiar nombres, pulsa «SOLO VER»").clicked() {
+                    let button = ui.add_enabled(app.armed && can && d.online, egui::Button::new(name)).on_hover_text(tr("Cambiar el nombre", "Change the name"));
+                    if button.on_disabled_hover_text(tr("Para cambiar nombres, pulsa «SOLO VER»", "To change names, press “VIEW ONLY”")).clicked() {
                         app.rename = Some(Rename { device: d.name.clone(), kind, number, before: name.clone(), text: name.clone() });
                     }
                     if i % 4 == 3 {
@@ -80,20 +81,20 @@ fn ask(app: &mut App, ui: &mut Ui, devices: &[Device]) {
         Kind::Tx => d.tx.iter().any(|t| t.number != r.number && t.is(&r.text)),
         Kind::Rx => d.rx.iter().any(|x| x.number != r.number && x.name.eq_ignore_ascii_case(&r.text)),
     });
-    let problem = check_name(&r.text).err().or(taken.then_some("Ya hay otro canal con ese nombre"));
+    let problem = check_name(&r.text).err().or(taken.then_some(tr("Ya hay otro canal con ese nombre", "There is already another channel with that name")));
     let (mut done, mut save) = (false, false);
     let modal = egui::Modal::new(egui::Id::unique("nombre")).show(ui.ctx(), |ui| {
-        ui.label(RichText::new(format!("{}: canal {}", r.device, r.number)).size(18.0).strong());
+        ui.label(RichText::new(t!("{}: canal {}", "{}: channel {}", r.device, r.number)).size(18.0).strong());
         let edit = ui.text_edit_singleline(&mut r.text);
         ui.label(RichText::new(problem.unwrap_or_default()).color(theme::ERROR));
         if listeners > 0 {
-            let warning = format!("{listeners} receptores lo reciben por su nombre actual: puede que haya que volver a conectarlos.");
+            let warning = t!("{listeners} receptores lo reciben por su nombre actual: puede que haya que volver a conectarlos.", "Receivers using its current name: {listeners}. They may have to be connected again.");
             ui.label(RichText::new(warning).color(theme::WARN));
         }
         let ok = problem.is_none() && r.text != r.before;
         ui.horizontal(|ui| {
-            save = ui.add_enabled(ok, egui::Button::new("Cambiar")).clicked() || (ok && edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)));
-            done = ui.button("Cancelar").clicked();
+            save = ui.add_enabled(ok, egui::Button::new(tr("Cambiar", "Change"))).clicked() || (ok && edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)));
+            done = ui.button(tr("Cancelar", "Cancel")).clicked();
         });
     });
     if save && app.armed {

@@ -43,7 +43,10 @@ Depends: $libs, libegl1, libgl1, libwayland-client0, libwayland-egl1, libwayland
 Section: sound
 Priority: optional
 Homepage: https://github.com/jaso69/dante-linux
-Description: matriz de conexiones para redes de audio Dante
+Description: routing matrix for Dante audio networks
+ PatchRed finds the devices of a Dante audio network, shows where each channel
+ receives from and changes it with a click. It is not an Audinate product.
+ .
  PatchRed encuentra los equipos de una red de audio Dante, enseña de dónde
  recibe cada canal y lo cambia con un clic. No es un producto de Audinate.
 EOF

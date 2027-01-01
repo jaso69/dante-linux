@@ -4,7 +4,8 @@
 use std::collections::HashSet;
 
 use eframe::egui::{self, Align2, Color32, FontId, Painter, Pos2, Rect, RichText, ScrollArea, Sense, Stroke, StrokeKind, Ui, Vec2, epaint::TextShape};
-use patchred_red::{Change, Device, Health, Source};
+use patchred_red::idioma::tr;
+use patchred_red::{Change, Device, Health, Source, t};
 
 use crate::{App, theme};
 
@@ -102,16 +103,16 @@ fn toggle(set: &mut HashSet<String>, name: &str) {
 
 pub fn page(app: &mut App, ui: &mut Ui) {
     ui.horizontal(|ui| {
-        ui.label("Receptores");
-        ui.add(egui::TextEdit::singleline(&mut app.matrix.filter_rx).hint_text("buscar").desired_width(150.0));
+        ui.label(tr("Receptores", "Receivers"));
+        ui.add(egui::TextEdit::singleline(&mut app.matrix.filter_rx).hint_text(tr("buscar", "search")).desired_width(150.0));
         ui.add_space(12.0);
-        ui.label("Emisores");
-        ui.add(egui::TextEdit::singleline(&mut app.matrix.filter_tx).hint_text("buscar").desired_width(150.0));
+        ui.label(tr("Emisores", "Transmitters"));
+        ui.add(egui::TextEdit::singleline(&mut app.matrix.filter_tx).hint_text(tr("buscar", "search")).desired_width(150.0));
         ui.add_space(12.0);
-        if ui.button("Abrir todo").clicked() {
+        if ui.button(tr("Abrir todo", "Open all")).clicked() {
             app.matrix.open_all(&app.devices);
         }
-        if ui.button("Cerrar todo").clicked() {
+        if ui.button(tr("Cerrar todo", "Close all")).clicked() {
             app.matrix.open_tx.clear();
             app.matrix.open_rx.clear();
         }
@@ -157,7 +158,7 @@ fn grid(app: &mut App, ui: &mut Ui, devices: &[Device]) {
     headers(app, ui, all, offset, devices, &rows, &cols, hover);
 
     let info = hover.map(|(r, c)| describe(devices, rows[r], cols[c]));
-    let hint = if app.armed { "Un clic conecta o desconecta. En el cruce de dos equipos, conecta canal a canal." } else { "Para cambiar algo, pulsa «SOLO VER»." };
+    let hint = if app.armed { tr("Un clic conecta o desconecta. En el cruce de dos equipos, conecta canal a canal.", "One click connects or disconnects. Where two devices cross, it connects channel by channel.") } else { tr("Para cambiar algo, pulsa «SOLO VER».", "To change anything, press “VIEW ONLY”.") };
     ui.label(info.map_or_else(|| RichText::new(hint).color(theme::MUTED), RichText::new));
 
     if let (true, true, Some((r, c))) = (clicked, app.armed, hover) {
@@ -276,8 +277,8 @@ fn headers(app: &mut App, ui: &mut Ui, all: Rect, offset: Vec2, devices: &[Devic
     }
     let corner = ui.painter();
     let at = all.min + Vec2::new(LEFT, TOP);
-    corner.text(at - Vec2::new(10.0, TOP - 14.0), Align2::RIGHT_CENTER, "Emisores", font.clone(), theme::MUTED);
-    corner.text(at - Vec2::new(LEFT - 6.0, 14.0), Align2::LEFT_CENTER, "Receptores", font, theme::MUTED);
+    corner.text(at - Vec2::new(10.0, TOP - 14.0), Align2::RIGHT_CENTER, tr("Emisores", "Transmitters"), font.clone(), theme::MUTED);
+    corner.text(at - Vec2::new(LEFT - 6.0, 14.0), Align2::LEFT_CENTER, tr("Receptores", "Receivers"), font, theme::MUTED);
 }
 
 fn describe(devices: &[Device], row: Line, col: Line) -> String {
@@ -287,8 +288,8 @@ fn describe(devices: &[Device], row: Line, col: Line) -> String {
     if let Some(rx) = row.channel.map(|c| &receiver.rx[c]) {
         text += &format!(" · {}", rx.name);
         text += &match &rx.source {
-            Some(s) => format!("      Ahora recibe {} · {}: {}", s.device, s.channel, rx.status.text),
-            None => "      Ahora no recibe nada".to_owned(),
+            Some(s) => t!("      Ahora recibe {} · {}: {}", "      Now receiving {} · {}: {}", s.device, s.channel, rx.status.text),
+            None => tr("      Ahora no recibe nada", "      Now receiving nothing").to_owned(),
         };
     }
     text
@@ -314,18 +315,18 @@ fn pair(app: &mut App, ui: &mut Ui, devices: &[Device]) {
     let mut chosen = None;
     let modal = egui::Modal::new(egui::Id::unique("pareja")).show(ui.ctx(), |ui| {
         ui.label(RichText::new(format!("{from}  »  {to}")).size(18.0).strong());
-        ui.label(format!("Conectar canal a canal cambia los {} primeros receptores.", connect.len()));
+        ui.label(t!("Conectar canal a canal cambia los {} primeros receptores.", "Connecting channel by channel changes the first {} receivers.", connect.len()));
         if busy > 0 {
-            ui.label(RichText::new(format!("{busy} reciben ahora otra cosa y la perderán.")).color(theme::WARN));
+            ui.label(RichText::new(t!("{busy} reciben ahora otra cosa y la perderán.", "Receivers that will lose what they get now: {busy}.")).color(theme::WARN));
         }
         ui.horizontal(|ui| {
-            if ui.button(format!("Conectar {}", connect.len())).clicked() {
+            if ui.button(t!("Conectar {}", "Connect {}", connect.len())).clicked() {
                 chosen = Some(Some(connect.clone()));
             }
-            if ui.add_enabled(!clear.is_empty(), egui::Button::new(format!("Desconectar {}", clear.len()))).clicked() {
+            if ui.add_enabled(!clear.is_empty(), egui::Button::new(t!("Desconectar {}", "Disconnect {}", clear.len()))).clicked() {
                 chosen = Some(Some(clear.clone()));
             }
-            if ui.button("Cancelar").clicked() {
+            if ui.button(tr("Cancelar", "Cancel")).clicked() {
                 chosen = Some(None);
             }
         });

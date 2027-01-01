@@ -24,13 +24,18 @@ cat > "$top/patchred.spec" <<EOF
 Name:           patchred
 Version:        $version
 Release:        1%{?dist}
-Summary:        Matriz de conexiones para redes de audio Dante
+Summary:        Routing matrix for Dante audio networks
+Summary(es):    Matriz de conexiones para redes de audio Dante
 License:        GPL-3.0-or-later
 URL:            https://github.com/jaso69/dante-linux
 Requires:       libglvnd-egl libglvnd-glx libwayland-client libwayland-egl libwayland-cursor
 Requires:       libxkbcommon libxkbcommon-x11 libX11 libX11-xcb libXcursor libXi hicolor-icon-theme
 
 %description
+PatchRed finds the devices of a Dante audio network, shows where each channel
+receives from and changes it with a click. It is not an Audinate product.
+
+%description -l es
 PatchRed encuentra los equipos de una red de audio Dante, enseña de dónde
 recibe cada canal y lo cambia con un clic. No es un producto de Audinate.
 

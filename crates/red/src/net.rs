@@ -10,8 +10,10 @@ use std::time::{Duration, Instant};
 use anyhow::{Context, Result};
 use mdns_sd::{IfKind, ResolvedService, ServiceDaemon, ServiceEvent};
 
+use crate::idioma::tr;
 use crate::link::Link;
 use crate::model::{Change, Device, Kind};
+use crate::t;
 
 const SERVICE: &str = "_netaudio-arc._udp.local.";
 const POLL: Duration = Duration::from_secs(4);
@@ -65,7 +67,7 @@ pub struct Net {
 
 impl Net {
     pub fn start(options: &Options, wake: impl Fn() + Send + Sync + 'static) -> Result<Net> {
-        let mdns = ServiceDaemon::new().context("no se puede escuchar mDNS")?;
+        let mdns = ServiceDaemon::new().context(tr("no se puede escuchar mDNS", "cannot listen to mDNS"))?;
         if options.simulated {
             mdns.disable_interface(IfKind::All)?;
             mdns.enable_interface(IfKind::LoopbackV4)?;
@@ -91,7 +93,7 @@ impl Net {
                         if let Some(slot) = ours.slots.lock().unwrap().get_mut(&name) {
                             slot.orders = None;
                             slot.device.online = false;
-                            slot.device.error = Some("Ya no está en la red".into());
+                            slot.device.error = Some(tr("Ya no está en la red", "No longer on the network").into());
                         }
                         (ours.wake)();
                     }
@@ -114,7 +116,7 @@ impl Net {
     fn order(&self, device: &str, order: Order) {
         let sent = self.shared.slots.lock().unwrap().get(device).and_then(|s| s.orders.as_ref()?.send(order).ok()).is_some();
         if !sent {
-            self.shared.say(true, format!("{device}: no está en la red, no se ha cambiado nada"));
+            self.shared.say(true, t!("{device}: no está en la red, no se ha cambiado nada", "{device}: not on the network, nothing has been changed"));
         }
     }
 
@@ -212,7 +214,7 @@ fn attend(shared: &Shared, name: &str, mut link: Link, orders: &Receiver<Order>,
                 (d.sample_rate, d.latency_ms) = (r.sample_rate, latency);
                 (d.online, d.ready, d.error) = (true, true, None);
             }
-            Err(e) => (d.online, d.error) = (false, Some(format!("No contesta bien: {e:#}"))),
+            Err(e) => (d.online, d.error) = (false, Some(t!("No contesta bien: {e:#}", "Not responding properly: {e:#}"))),
         });
         if !alive {
             return;
@@ -228,12 +230,12 @@ fn attend(shared: &Shared, name: &str, mut link: Link, orders: &Receiver<Order>,
             match order {
                 Order::Route(changes) => {
                     if let Err(e) = link.route(&receivers, &changes) {
-                        shared.say(true, format!("{name}: no se ha podido cambiar la conexión: {e:#}"));
+                        shared.say(true, t!("{name}: no se ha podido cambiar la conexión: {e:#}", "{name}: the connection could not be changed: {e:#}"));
                     }
                 }
                 Order::Rename(kind, number, new) => match link.rename(kind, number, &new) {
-                    Ok(()) => shared.say(false, format!("{name}: el canal {number} se llama ahora «{new}»")),
-                    Err(e) => shared.say(true, format!("{name}: no se ha podido cambiar el nombre: {e:#}")),
+                    Ok(()) => shared.say(false, t!("{name}: el canal {number} se llama ahora «{new}»", "{name}: channel {number} is now called “{new}”")),
+                    Err(e) => shared.say(true, t!("{name}: no se ha podido cambiar el nombre: {e:#}", "{name}: the name could not be changed: {e:#}")),
                 },
             }
             next = orders.try_recv().ok();

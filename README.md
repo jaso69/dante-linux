@@ -18,7 +18,9 @@ open source, GPL-3.0.
 
 - **Download:** `.deb` for Ubuntu and `.rpm` for Fedora, in [Releases](https://github.com/jaso69/dante-linux/releases/latest).
 - **More information and screenshots:** [studioav-os.com/en/patchred](https://studioav-os.com/en/patchred/)
-- **Language:** the interface and the rest of this README are in Spanish only for now.
+- **Language:** English and Spanish. It follows the system language, and a button in the window changes it. The rest of
+  this README is in Spanish.
+- **Terminal:** `patchred list`, `patchred connect Stagebox-1 Vox-1 FOH 1` and `patchred disconnect FOH 1`.
 - **Before you start:** Dante's control protocol is not public. The first time, try it outside an event and with Dante
   Controller at hand. PatchRed is not an Audinate product and is not endorsed by Audinate; Dante is its trademark.
 
@@ -30,8 +32,8 @@ Un solo fichero para Fedora 44 y Ubuntu/Kubuntu 22.04, o posteriores (x86_64). R
 pone el paquete que toca, con lo que necesite de sus repositorios:
 
 ```sh
-bash patchred-0.1.1-instalador.run                  # instala o actualiza
-bash patchred-0.1.1-instalador.run --desinstalar
+bash patchred-0.2.0-instalador.run                  # instala o actualiza
+bash patchred-0.2.0-instalador.run --desinstalar
 ```
 
 Se hace con `scripts/instalador.sh`, en cualquier Linux con docker o podman, y queda en `dist/` junto a los
@@ -51,6 +53,7 @@ patchred --interfaz enp3s0      # solo por esa tarjeta de red
 - Verde, conectado; amarillo, en ello; rojo con «!», fallo. El motivo sale abajo al pasar por encima.
 - **Equipos:** datos de cada uno y nombres de los canales.
 - **Presets:** guardan todas las conexiones. Antes de cargar uno se ve qué cambiaría.
+- **English** o **Español**, arriba: cambia el idioma. Sin elegirlo, es el del sistema.
 
 Desde el terminal, sin el seguro de «SOLO VER»:
 

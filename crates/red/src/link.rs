@@ -14,7 +14,9 @@ use netaudio_core::responses::{parse_channel_name_protocol, parse_command_acknow
 use netaudio_core::spec::plan_subscription_command_groups;
 use serde_json::{Value, json};
 
+use crate::idioma::tr;
 use crate::model::{Change, Kind, Rx, Source, Status, Tx};
+use crate::t;
 
 const TIMEOUT: Duration = Duration::from_millis(400);
 const ATTEMPTS: u32 = 3;
@@ -39,7 +41,7 @@ impl Link {
     pub fn new(ip: Ipv4Addr, port: u16, version: &str) -> Result<Link> {
         let local = ip.is_loopback().then_some(IpAddr::V4(Ipv4Addr::LOCALHOST));
         let client = Client::new(IpAddr::V4(ip), local, port, TIMEOUT, ATTEMPTS).map_err(|e| anyhow!("{e}"))?;
-        let protocol = protocol::arc_protocol(Some(version), false).map_err(|e| anyhow!(e))?.context("sin versión de protocolo")?;
+        let protocol = protocol::arc_protocol(Some(version), false).map_err(|e| anyhow!(e))?.context(tr("sin versión de protocolo", "no protocol version"))?;
         Ok(Link { client, port, protocol, next: 0 })
     }
 
@@ -50,9 +52,9 @@ impl Link {
 
     fn order(&mut self, command: &Value) -> Result<()> {
         let reply = self.ask(command)?;
-        let ack = parse_command_acknowledgement(&reply).context("respuesta que no se entiende")?;
+        let ack = parse_command_acknowledgement(&reply).context(tr("respuesta que no se entiende", "reply not understood"))?;
         if !ack.accepted {
-            bail!("el equipo lo ha rechazado (0x{:04x})", ack.result_code);
+            bail!(t!("el equipo lo ha rechazado (0x{:04x})", "the device rejected it (0x{:04x})", ack.result_code));
         }
         Ok(())
     }
@@ -70,7 +72,7 @@ impl Link {
         let mut tx = Vec::new();
         if count.tx_count > 0 {
             let names = self.friendly_names(count.tx_count)?;
-            for c in self.client.get_tx_channels().map_err(|e| anyhow!("emisores: {e}"))? {
+            for c in self.client.get_tx_channels().map_err(|e| anyhow!(t!("emisores: {e}", "transmitters: {e}")))? {
                 let factory = c.name.unwrap_or_else(|| format!("{:02}", c.number));
                 let friendly = names.iter().find(|(n, name)| *n == c.number && !name.is_empty());
                 tx.push(Tx { number: c.number, name: friendly.map_or_else(|| factory.clone(), |(_, n)| n.clone()), factory });
@@ -93,11 +95,11 @@ impl Link {
         let (mut all, mut sample_rate) = (Vec::<Rx>::new(), None);
         while all.len() < usize::from(count) {
             let from = all.len() as u16 + 1;
-            let reply = self.list(protocol::OPCODE_RX_CHANNELS, from, 0).context("receptores")?;
+            let reply = self.list(protocol::OPCODE_RX_CHANNELS, from, 0).context(tr("receptores", "receivers"))?;
             sample_rate = sample_rate.or_else(|| parse_channel_audio_metadata(&reply).map(|m| m.sample_rate));
-            let page = receiver_page(&reply, from).with_context(|| format!("receptores desde el {from}: respuesta que no se entiende"))?;
+            let page = receiver_page(&reply, from).with_context(|| t!("receptores desde el {from}: respuesta que no se entiende", "receivers from {from}: reply not understood"))?;
             if page.is_empty() {
-                bail!("dice tener {count} receptores y solo enseña {}", all.len());
+                bail!(t!("dice tener {count} receptores y solo enseña {}", "it reports {count} receivers but only shows {}", all.len()));
             }
             all.extend(page);
         }
@@ -110,8 +112,8 @@ impl Link {
         let mut names: Vec<(u16, String)> = Vec::new();
         let mut from = 1u16;
         while from <= count {
-            let reply = self.list(protocol::OPCODE_TX_CHANNEL_NAMES, from, count).context("nombres")?;
-            let page = parse_tx_friendly_page(&reply, from).context("nombres de emisores que no se entienden")?;
+            let reply = self.list(protocol::OPCODE_TX_CHANNEL_NAMES, from, count).context(tr("nombres", "names"))?;
+            let page = parse_tx_friendly_page(&reply, from).context(tr("nombres de emisores que no se entienden", "transmitter names not understood"))?;
             let Some(last) = page.last().map(|(n, _)| *n) else { break };
             names.extend(page);
             from = last.saturating_add(1);
@@ -131,7 +133,7 @@ impl Link {
                     let records = inventory.get("records").and_then(Value::as_array).cloned().unwrap_or_default();
                     return Ok(records.into_iter().filter(|r| r["media_type_code"].as_u64() == Some(AUDIO)).collect());
                 }
-                InventoryState::Partial { .. } => bail!("lista de canales a medias"),
+                InventoryState::Partial { .. } => bail!(tr("lista de canales a medias", "incomplete channel list")),
             }
         }
     }
@@ -142,7 +144,7 @@ impl Link {
         let mut sample_rate = None;
         let mut rx = Vec::new();
         for r in self.inventory("rx")? {
-            let number = word(&r, "channel_number").context("receptor sin número")?;
+            let number = word(&r, "channel_number").context(tr("receptor sin número", "receiver without a number"))?;
             sample_rate = sample_rate.or(r["sample_rate"].as_u64().map(|n| n as u32));
             rx.push(Rx {
                 number,
@@ -155,7 +157,7 @@ impl Link {
         }
         let mut tx = Vec::new();
         for r in self.inventory("tx")? {
-            let number = word(&r, "channel_number").context("emisor sin número")?;
+            let number = word(&r, "channel_number").context(tr("emisor sin número", "transmitter without a number"))?;
             sample_rate = sample_rate.or(r["sample_rate"].as_u64().map(|n| n as u32));
             let name = text(&r, "channel_name").unwrap_or_else(|| format!("{number:02}"));
             // Pese a su nombre, «friendly» es aquí el de fábrica (así lo trata netaudio).
@@ -189,7 +191,7 @@ impl Link {
         let groups = plan_subscription_command_groups(&plan.to_string()).map_err(|e| anyhow!("{e}"))?;
         let total = groups.len();
         for (done, group) in groups.into_iter().enumerate() {
-            self.order(&group.command).with_context(|| format!("hechos {done} de {total} grupos de cambios"))?;
+            self.order(&group.command).with_context(|| t!("hechos {done} de {total} grupos de cambios", "{done} of {total} groups of changes done"))?;
         }
         Ok(())
     }
@@ -199,9 +201,9 @@ impl Link {
         let kind_name = if kind == Kind::Rx { "rx" } else { "tx" };
         // El equipo dice con cuál de los dos protocolos quiere los nombres.
         let probe = ChannelInventory::new(kind_name, self.protocol.channel_name_probe_protocol_id, 1).map_err(|e| anyhow!(e))?;
-        let InventoryState::Pending { next_command, .. } = probe.state() else { bail!("sin consulta inicial") };
+        let InventoryState::Pending { next_command, .. } = probe.state() else { bail!(tr("sin consulta inicial", "no initial query")) };
         let reply = self.ask(&Value::Object(next_command))?;
-        let protocol = parse_channel_name_protocol(&reply, kind == Kind::Rx).context("el equipo no dice cómo cambiar nombres")?;
+        let protocol = parse_channel_name_protocol(&reply, kind == Kind::Rx).context(tr("el equipo no dice cómo cambiar nombres", "the device does not say how to change names"))?;
         self.order(&json!({
             "command": "set_channel_name", "channel_type": kind_name, "channel_number": number,
             "name": name, "protocol_id": protocol,
@@ -253,8 +255,8 @@ fn source(device: Option<String>, channel: Option<String>) -> Option<Source> {
 pub fn check_name(name: &str) -> Result<(), &'static str> {
     use netaudio_core::protocol::NetaudioError::{NameInvalidHyphen, NameTooLong};
     protocol::validate_dante_channel_name(name).map_err(|e| match e {
-        NameTooLong => "Como mucho, 31 caracteres",
-        NameInvalidHyphen => "No puede empezar ni acabar en guion o dos puntos",
-        _ => "Solo letras sin acento, números, guiones, «_» y «:», sin espacios",
+        NameTooLong => tr("Como mucho, 31 caracteres", "31 characters at most"),
+        NameInvalidHyphen => tr("No puede empezar ni acabar en guion o dos puntos", "It cannot start or end with a hyphen or a colon"),
+        _ => tr("Solo letras sin acento, números, guiones, «_» y «:», sin espacios", "Only unaccented letters, numbers, hyphens, “_” and “:”, no spaces"),
     })
 }
